@@ -17,6 +17,8 @@ using UnityEngine.Profiling;
 using UnityEngine.SceneManagement;
 using UnityEngine.Video;
 using Debug = UnityEngine.Debug;
+using UnityEditor.Build.Content;
+
 
 #if UNITY_2020_3_OR_NEWER
 using UnityEngine.Pool;
@@ -813,7 +815,14 @@ namespace Nomnom.UnityProjectPatcher.Editor {
                     
                     // materials are dumb and tend to crash when imported???
                     if (path.EndsWith(".mat")) {
-                        entries.Add(new AssetCatalogue.Entry(assetType.FullName, properPath, assetGuid, 4800000, GetAssociatedGuids(assetPathNoAssets, fullPath, null).ToArray(), GetFileIdsFromProjectAsset(path).Select(x => x.ToString()).ToArray()));
+                        entries.Add(new AssetCatalogue.Entry(
+                                assetType.FullName, 
+                                properPath, 
+                                assetGuid, 
+                                4800000, 
+                                GetAssociatedGuids(assetPathNoAssets, fullPath, null).ToArray(), 
+                                GetFileIdsFromProjectAsset(path).Select(x => x.ToString()).ToArray())
+                        );
                         continue;
                     }
 
@@ -1406,6 +1415,29 @@ namespace Nomnom.UnityProjectPatcher.Editor {
 
                 if (assetPath != originalScenePath) {
                     EditorSceneManager.CloseScene(scene, true);
+                }
+            } 
+            else
+            {
+                var mainAsset = AssetDatabase.LoadMainAssetAtPath(assetPath);
+                AssetDatabase.TryGetGUIDAndLocalFileIdentifier(mainAsset, out var guid, out var fileId);
+                // yield return fileId.ToString();    
+                
+                var subAssets = AssetDatabase.LoadAllAssetRepresentationsAtPath(assetPath);
+                foreach (var subAsset in subAssets)
+                {
+                    AssetDatabase.TryGetGUIDAndLocalFileIdentifier(mainAsset, out guid, out fileId);
+                    yield return fileId.ToString();
+                }
+                
+                if (AssetDatabase.GetMainAssetTypeAtPath(assetPath) == typeof(GameObject))
+                {
+                    var mainGo = (GameObject)mainAsset;
+                    foreach (var c in mainGo.GetComponentsInChildren<Component>())
+                    {
+                        ObjectIdentifier.TryGetObjectIdentifier(c, out var obid);
+                        yield return obid.localIdentifierInFile.ToString();
+                    }
                 }
             }
 

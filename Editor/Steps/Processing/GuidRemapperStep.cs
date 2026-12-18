@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Cysharp.Threading.Tasks;
 using UnityEditor;
@@ -37,7 +38,7 @@ namespace Nomnom.UnityProjectPatcher.Editor.Steps {
             var arSettings = this.GetAssetRipperSettings();
             
             var arAssets = AssetScrubber.ScrubDiskFolder(arSettings.OutputExportAssetsFolderPath, arSettings.FoldersToExcludeFromRead);
-            var projectAssets = AssetScrubber.ScrubProject();
+            var projectAssets = File.Exists(CacheProjectCatalogueStep.ExportPath) ? AssetCatalogue.FromDisk(CacheProjectCatalogueStep.ExportPath) : AssetScrubber.ScrubProject();
             
             AssetRipperCatalogue = arAssets;
             ProjectCatalogue = projectAssets;

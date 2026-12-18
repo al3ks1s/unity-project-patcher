@@ -18,16 +18,16 @@ namespace Nomnom.UnityProjectPatcher.Editor.Steps {
     /// Requires a <see cref="CacheProjectCatalogueStep" /> step near the start of your game wrapper!
     /// </summary>
     public readonly struct FixProjectFileIdsStep: IPatcherStep {
-        // [MenuItem("Tools/UPP/Fix File IDs (Will be removed)")]
-        // public static void FixFileIds() {
-        //     try {
-        //         var step = new FixProjectFileIdsStep();
-        //         step.Run().Forget();
-        //     } catch (Exception e) {
-        //         Debug.LogException(e);
-        //         EditorUtility.ClearProgressBar();
-        //     }
-        // }
+        [MenuItem("Tools/UPP/Fix File IDs (Will be removed)")]
+        public static void FixFileIds() {
+            try {
+                var step = new FixProjectFileIdsStep();
+                step.Run().Forget();
+            } catch (Exception e) {
+                Debug.LogException(e);
+                EditorUtility.ClearProgressBar();
+            }
+        }
         
         public UniTask<StepResult> Run() {
             var settings = this.GetSettings();
